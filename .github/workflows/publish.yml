@@ -24,7 +24,12 @@ jobs:
       - name: Read editions from the private source
         env:
           SITES_READ_ACCESS: ${{ secrets.SITES_READ_ACCESS }}
-        run: python3 scripts/sync_feed.py
+        run: |
+          if [ -n "$SITES_READ_ACCESS" ]; then
+            python3 scripts/sync_feed.py
+          else
+            echo "Automatic source copying is not enabled; publishing the approved snapshot."
+          fi
       - name: Save changed public editions
         run: |
           git add public

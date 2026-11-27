@@ -13,3 +13,5 @@ Endpoints:
 If the latest source edition cannot be fetched or validated, the workflow fails and preserves the last published feed. An older edition may fall back to its already validated cached copy. The Android app independently validates payloads, caches editions offline, and only announces a briefing as today's news if its edition date matches today in India.
 
 Pages is public: readers of the app do not need a GitHub or ChatGPT login. Updates require this repository's write access; no write credential is bundled into the Android client. The original publisher articles remain on their source websites.
+
+If SITES_READ_ACCESS has not been approved/configured, the workflow publishes the existing approved snapshot without contacting the private source. Automatic source copying remains disabled until that separate secret configuration is authorized.
