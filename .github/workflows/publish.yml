@@ -30,6 +30,22 @@ jobs:
           else
             echo "Automatic source copying is not enabled; publishing the approved snapshot."
           fi
+      - name: Authenticate Charon generation
+        id: voice_auth
+        if: vars.GCP_VOICE_PROVIDER != ''
+        continue-on-error: true
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_VOICE_PROVIDER }}
+          service_account: daily-brief-voice@decoded-bulwark-516018-k8.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+      - name: Generate missing Charon story clips
+        if: steps.voice_auth.outcome == 'success'
+        continue-on-error: true
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.voice_auth.outputs.access_token }}
+        run: python3 scripts/generate_charon.py
       - name: Save changed public editions
         run: |
           git add public
