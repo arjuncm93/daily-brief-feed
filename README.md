@@ -15,3 +15,11 @@ If the latest source edition cannot be fetched or validated, the workflow fails 
 Pages is public: readers of the app do not need a GitHub or ChatGPT login. Updates require this repository's write access; no write credential is bundled into the Android client. The original publisher articles remain on their source websites.
 
 If SITES_READ_ACCESS has not been approved/configured, the workflow publishes the existing approved snapshot without contacting the private source. Automatic source copying remains disabled until that separate secret configuration is authorized.
+
+## Charon audio
+
+`feed/audio/charon/{sha256(exact text)}.mp3` contains reusable Indian English Charon clips. `latest.json` identifies the edition with available clips. The generator covers all daily headlines and each saved card's metadata/title, summary and takeaway; it generates only missing text. `usage.json` conservatively reserves characters before requests and stops this publisher above 850,000 characters per UTC month. This does not include other Google usage or guarantee a billing-account-wide spending cap.
+
+Future automatic generation is opt-in through GCP_VOICE_PROVIDER after a separately approved keyless Google grant. The workflow restricts identity to this repository's main publishing workflow. No permanent API key is used. Generation/authentication failures do not block news publication. Current 27 November audio is already available.
+
+Run publisher regression checks with `python3 -m unittest discover -s scripts -p test_generate_charon.py`.
