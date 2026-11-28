@@ -42,7 +42,7 @@ def write_json(path, value):
     temp.replace(path)
 
 
-def generate(public, token):
+def generate(public, token, verify_access=False):
     feed = public / "feed"
     index = json.loads((feed / "index.json").read_text())
     date = max(x["date"] for x in index)
@@ -51,6 +51,8 @@ def generate(public, token):
     directory = feed / "audio" / "charon"
     directory.mkdir(parents=True, exist_ok=True)
     missing = [t for t in texts if not (directory / (key(t) + ".mp3")).is_file()]
+    if verify_access and not missing and texts:
+        missing = [texts[0]]  # One real synthesis request verifies the new Google identity.
     if any(len(t.encode("utf-8")) > 4900 for t in missing):
         raise ValueError("A card section exceeds Google's request limit")
     ledger_path = directory / "usage.json"
@@ -104,8 +106,9 @@ def generate(public, token):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--public", type=Path, default=Path("public"))
+    parser.add_argument("--verify-access", action="store_true")
     args = parser.parse_args()
     token = os.environ.get("GOOGLE_ACCESS_TOKEN")
     if not token:
         token = subprocess.check_output(["gcloud", "auth", "print-access-token"], text=True).strip()
-    generate(args.public, token)
+    generate(args.public, token, args.verify_access)

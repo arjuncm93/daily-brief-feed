@@ -1,6 +1,11 @@
 name: Update and publish Daily Brief
 on:
   workflow_dispatch:
+    inputs:
+      verify_voice:
+        description: Verify one real Charon synthesis request
+        type: boolean
+        default: false
   schedule:
     - cron: '7,22,37,52 * * * *'
   push:
@@ -45,7 +50,12 @@ jobs:
         continue-on-error: true
         env:
           GOOGLE_ACCESS_TOKEN: ${{ steps.voice_auth.outputs.access_token }}
-        run: python3 scripts/generate_charon.py
+        run: |
+          if [ "${{ inputs.verify_voice }}" = "true" ]; then
+            python3 scripts/generate_charon.py --verify-access
+          else
+            python3 scripts/generate_charon.py
+          fi
       - name: Save changed public editions
         run: |
           git add public
